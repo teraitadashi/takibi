@@ -6,7 +6,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       BUNDLE_ID: jp.teraitadashi.takibi
@@ -54,6 +54,13 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Diagnose duplicate bundle identifiers in archive
+        run: |
+          echo "Xcode: $(xcodebuild -version | tr '\n' ' ')"
+          find "$RUNNER_TEMP/App.xcarchive" -name Info.plist 2>/dev/null | while read f; do
+            id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$f" 2>/dev/null || true)
+            echo "$f -> $id"
+          done
       - name: Export and upload to App Store Connect
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
