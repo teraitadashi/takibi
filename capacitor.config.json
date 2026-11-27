@@ -1,0 +1,9 @@
+{
+  "appId": "jp.teraitadashi.takibi",
+  "appName": "焚き火日和",
+  "webDir": "app",
+  "ios": {
+    "contentInset": "never",
+    "scheme": "App"
+  }
+}

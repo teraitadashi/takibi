@@ -1,0 +1,18 @@
+{
+  "name": "hibiyori-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "焚き火日和 iOS wrapper (Capacitor)",
+  "scripts": {
+    "cap:add": "cap add ios",
+    "cap:sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "7.6.11",
+    "@capacitor/ios": "7.6.11",
+    "@capacitor-community/admob": "7.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

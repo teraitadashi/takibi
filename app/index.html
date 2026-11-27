@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>焚き火日和 - 実写焚き火台・実写薪＆流体炎シェーダーの癒やし焚き火ゲーム</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="vendor/tailwind.css" />
+  <script src="vendor/lucide.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap');
-
     :root {
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 12px);
@@ -29,12 +27,12 @@
       overflow: hidden;
       background-color: #040508;
       color: #f8fafc;
-      font-family: 'Noto Sans JP', sans-serif;
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
       touch-action: none;
     }
 
     .serif-title {
-      font-family: 'Noto Serif JP', serif;
+      font-family: 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
     }
 
     .glass-panel {
@@ -144,9 +142,9 @@
       <div class="flex items-center gap-1.5">
         <button id="buyPointsBtn"
           class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-95 text-white border border-emerald-300/40 transition flex items-center gap-1.5 shadow-lg whitespace-nowrap"
-          title="ポイント購入・増やし方">
+          title="ポイントの増やし方">
           <i data-lucide="coins" class="w-4 h-4"></i>
-          <span>ポイント購入</span>
+          <span>ポイント</span>
         </button>
 
         <button id="restartCampBtn"
@@ -287,7 +285,7 @@
             <i data-lucide="coins" class="w-5 h-5 text-emerald-300"></i>
           </div>
           <div>
-            <h2 id="shopModalTitle" class="serif-title font-bold text-base text-amber-100">ポイント購入・増やし方</h2>
+            <h2 id="shopModalTitle" class="serif-title font-bold text-base text-amber-100">ポイントの増やし方</h2>
             <p class="text-[11px] text-slate-300">現在の所持ポイント：<strong id="shopCurrentPts" class="text-emerald-300 font-mono">200 pt</strong></p>
           </div>
         </div>
@@ -298,51 +296,26 @@
 
       <div id="lowPointAlertBanner" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200 flex items-center gap-2">
         <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
-        <span>ポイントが不足しています。下の「広告」または「ポイント追加（テスト無料）」から補充できます！</span>
+        <span>ポイントが不足しています。下の「全画面広告を見て獲得」から補充できます！</span>
       </div>
 
       <!-- セクションA：広告で無料チャージ（静止画・全画面インタースティシャル広告／動画ではありません） -->
       <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 flex flex-col gap-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
-            <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[9px]">無料・広告枠</span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[9px]">無料</span>
             <span>広告を見てポイント補充</span>
           </span>
-          <span class="text-[10px] text-emerald-200/80">動画なし</span>
+          <span class="text-[10px] text-emerald-200/80">全画面広告（視聴後に付与）</span>
         </div>
         <button id="watchAdGainBtn" class="p-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-left transition flex items-center justify-between active:scale-98">
           <div>
-            <div class="text-xs font-bold text-emerald-100">広告を表示して獲得（静止画・バナー広告）</div>
-            <div class="text-[10px] text-slate-300 mt-0.5">※テスト中は広告表示なしでそのまま追加されます</div>
+            <div class="text-xs font-bold text-emerald-100">全画面広告を見て獲得</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">※広告を最後まで見て閉じると付与されます</div>
           </div>
           <span class="px-2.5 py-1 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs shrink-0">+100 pt</span>
         </button>
-      </div>
-
-      <!-- セクションB：アプリ内課金（テスト中は課金なしで追加可能） -->
-      <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-            <span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 text-[9px]">課金枠 (IAP)</span>
-            <span>ポイントパック追加</span>
-          </span>
-          <span class="text-[10px] text-amber-200 font-semibold">現在 課金なし(¥0)で追加可能</span>
-        </div>
-        <button id="buyPackSmallBtn" class="p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-left transition flex items-center justify-between active:scale-98">
-          <div>
-            <div class="text-xs font-bold text-amber-100">ポイントパック（小）</div>
-            <div class="text-[10px] text-slate-300 mt-0.5">公開時はApp Store課金（現在は課金なしで即追加）</div>
-          </div>
-          <span class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs shrink-0">+300 pt</span>
-        </button>
-
-        <button id="buyPackLargeBtn" class="p-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/40 text-left transition flex items-center justify-between active:scale-98">
-          <div>
-            <div class="text-xs font-bold text-orange-100">キャンプマスターパック（大）</div>
-            <div class="text-[10px] text-slate-300 mt-0.5">公開時はApp Store課金（現在は課金なしで即追加）</div>
-          </div>
-          <span class="px-2.5 py-1 rounded-xl bg-orange-400 text-slate-950 font-bold text-xs shrink-0">+1000 pt</span>
-        </button>
+        <a href="mailto:teraitadashi@gmail.com?subject=%E5%BA%83%E5%91%8A%E3%81%AE%E5%A0%B1%E5%91%8A" class="text-[10px] text-slate-400 underline text-right">不適切な広告を報告する</a>
       </div>
 
       <div class="pt-2 border-t border-white/10">
@@ -1376,6 +1349,43 @@
       // ==========================================
       // 6. 焚き火アクション（火口・着火・実写薪の積み上げ・送風）
       // ==========================================
+      // ===== 広告（AdMob 報酬型・全画面）=====
+      // 本番IDは公開前にAdMobの広告ユニットIDへ差し替える。現在はGoogleのテスト用ID。
+      const AD_CONFIG = { rewardInterstitialId: 'ca-app-pub-3940256099942544/6978759866' };
+      const Ads = {
+        _pending: 0, _rewarded: false, _listening: false, _label: '',
+        _plugin() { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) || null; },
+        async _listen(AdMob) {
+          if (this._listening) return;
+          this._listening = true;
+          await AdMob.initialize();
+          await AdMob.requestTrackingAuthorization();
+          await AdMob.addListener('onRewardedInterstitialAdReward', () => { this._rewarded = true; });
+          await AdMob.addListener('onRewardedInterstitialAdDismissed', () => {
+            const amount = this._pending, granted = this._rewarded, label = this._label;
+            this._pending = 0; this._rewarded = false;
+            if (granted && amount > 0) grantPoints(amount, label);
+            else showToast('広告を最後まで見ると付与されます');
+          });
+          await AdMob.addListener('onRewardedInterstitialAdFailedToShow', () => { this._pending = 0; showToast('広告を表示できませんでした'); });
+          await AdMob.addListener('onRewardedInterstitialAdFailedToLoad', () => { this._pending = 0; showToast('広告の準備ができませんでした。時間をおいて再度お試しください'); });
+        },
+        async showRewarded(amount, label) {
+          const AdMob = this._plugin();
+          if (!AdMob) { showToast('広告はアプリ版でのみ表示されます'); return; }
+          if (this._pending) return;
+          try {
+            await this._listen(AdMob);
+            this._pending = amount; this._label = label; this._rewarded = false;
+            await AdMob.prepareRewardInterstitialAd({ adId: AD_CONFIG.rewardInterstitialId });
+            await AdMob.showRewardInterstitialAd();
+          } catch (e) {
+            this._pending = 0;
+            showToast('広告を表示できませんでした。時間をおいて再度お試しください');
+          }
+        }
+      };
+
       function showToast(msg) {
         const box = document.getElementById('toastBox');
         const text = document.getElementById('toastText');
@@ -2826,9 +2836,7 @@
         document.getElementById('closeShopModalBtn').addEventListener('click', () => {
           document.getElementById('pointShopModal').classList.add('hidden');
         });
-        document.getElementById('watchAdGainBtn').addEventListener('click', () => grantPoints(100, '動画視聴チャージ'));
-        document.getElementById('buyPackSmallBtn').addEventListener('click', () => grantPoints(300, 'ポイントパック(小)追加'));
-        document.getElementById('buyPackLargeBtn').addEventListener('click', () => grantPoints(1000, 'マスターパック(大)追加'));
+        document.getElementById('watchAdGainBtn').addEventListener('click', () => Ads.showRewarded(100, '広告視聴チャージ'));
 
         document.getElementById('closeResultModalBtn').addEventListener('click', () => {
           document.getElementById('fireResultModal').classList.add('hidden');
