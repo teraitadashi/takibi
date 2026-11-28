@@ -28,9 +28,20 @@ const valid = list.find((b) => b.attributes.processingState === 'VALID');
 if (!valid) { console.log('no VALID build yet (still processing or failed)'); process.exit(0); }
 
 const groups = await call('GET', `/betaGroups?filter[app]=${appId}&limit=50`);
-const internal = (groups.json.data ?? []).find((g) => g.attributes.isInternalGroup);
-if (!internal) { console.error('internal beta group not found'); process.exit(1); }
-console.log('internal group found');
+let internal = (groups.json.data ?? []).find((g) => g.attributes.isInternalGroup);
+if (!internal) {
+  const created = await call('POST', '/betaGroups', {
+    data: {
+      type: 'betaGroups',
+      attributes: { name: 'Internal Testers', isInternalGroup: true, hasAccessToAllBuilds: true },
+      relationships: { app: { data: { type: 'apps', id: appId } } },
+    },
+  });
+  console.log(`create internal group: HTTP ${created.status} ${created.status >= 300 ? JSON.stringify(created.json.errors ?? {}).slice(0, 600) : ''}`);
+  if (created.status !== 201) { process.exit(1); }
+  internal = created.json.data;
+}
+console.log('internal group ready');
 
 const addBuild = await call('POST', `/betaGroups/${internal.id}/relationships/builds`, { data: [{ type: 'builds', id: valid.id }] });
 console.log(`add build to internal group: HTTP ${addBuild.status}`);
