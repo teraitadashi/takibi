@@ -148,6 +148,14 @@ if (version) {
   } else dry('set version localization ja (description, keywords, support URL) and upload screenshots');
 }
 
+// 6b. 著作権表記・コンテンツの権利
+if (version && APPLY) {
+  const cr = await call('PATCH', `/appStoreVersions/${version.id}`, { data: { type: 'appStoreVersions', id: version.id, attributes: { copyright: `${new Date().getFullYear()} Tadashi Terai` } } });
+  log(`copyright: HTTP ${cr.status} ${cr.status >= 300 ? errs(cr) : ''}`);
+  const rights = await call('PATCH', `/apps/${appId}`, { data: { type: 'apps', id: appId, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
+  log(`content rights: HTTP ${rights.status} ${rights.status >= 300 ? errs(rights) : ''}`);
+}
+
 // 7. 審査情報
 if (version && APPLY) {
   const rd = await call('GET', `/appStoreVersions/${version.id}/appStoreReviewDetail`);
