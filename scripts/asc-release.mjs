@@ -115,7 +115,19 @@ if (version) {
     if (locId && fs.existsSync(SCREENSHOTS_DIR)) {
       const setR = await call('POST', '/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: SCREENSHOT_SET }, relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: locId } } } } });
       log(`screenshot set ${SCREENSHOT_SET}: HTTP ${setR.status} ${setR.status >= 300 ? errs(setR) : ''}`);
-      const setId = setR.json.data?.id;
+      let setId = setR.json.data?.id;
+      if (!setId) {
+        const sets = (await call('GET', `/appStoreVersionLocalizations/${locId}/appScreenshotSets`)).json.data ?? [];
+        const existing = sets.find((x) => x.attributes.screenshotDisplayType === SCREENSHOT_SET);
+        if (existing) {
+          setId = existing.id;
+          const shots = (await call('GET', `/appScreenshotSets/${setId}/appScreenshots`)).json.data ?? [];
+          for (const sh of shots) {
+            const d = await call('DELETE', `/appScreenshots/${sh.id}`);
+            log(`delete old screenshot ${sh.attributes.fileName}: HTTP ${d.status}`);
+          }
+        }
+      }
       if (setId) {
         const files = fs.readdirSync(SCREENSHOTS_DIR).filter((f) => f.endsWith('.png')).sort();
         for (const f of files) {
