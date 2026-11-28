@@ -11,7 +11,7 @@ async function call(method, p, body) {
   try { json = text ? JSON.parse(text) : {}; } catch {}
   return { status: res.status, json };
 }
-const errs = (r) => JSON.stringify(r.json.errors ?? {}).slice(0, 800);
+const errs = (r) => JSON.stringify(r.json.errors ?? r.json.meta ?? {}).slice(0, 3000);
 
 if (process.env.CONFIRM !== 'SUBMIT') { console.log('CONFIRM is not SUBMIT: nothing submitted'); process.exit(0); }
 
