@@ -158,7 +158,7 @@ if (APPLY) {
     const r = await call('POST', '/appPriceSchedules', body);
     log(`price schedule (free, JPN base): HTTP ${r.status} ${r.status >= 300 ? errs(r) : ''}`);
   } else log('free price point not found');
-  const av = await call('POST', '/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: { data: { type: 'apps', id: appId } }, availableTerritories: { data: [{ type: 'territories', id: 'JPN' }] } } } });
+  const av = await call('POST', 'https://api.appstoreconnect.apple.com/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: { data: { type: 'apps', id: appId } }, availableTerritories: { data: [{ type: 'territories', id: 'JPN' }] } } } });
   log(`availability JPN only: HTTP ${av.status} ${av.status >= 300 ? errs(av) : ''}`);
 }
 log('done');
