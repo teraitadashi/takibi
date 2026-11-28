@@ -1,0 +1,19 @@
+name: TestFlight internal tester setup
+on:
+  workflow_dispatch:
+    inputs:
+      tester_email:
+        description: '内部テスターのメールアドレス（空なら追加しない）'
+        required: false
+        default: ''
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      TESTER_EMAIL: ${{ inputs.tester_email }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/asc-testflight.mjs
