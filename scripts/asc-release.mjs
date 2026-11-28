@@ -74,7 +74,7 @@ if (version) {
 const infos = (await call('GET', `/apps/${appId}/appInfos`)).json.data ?? [];
 const appInfo = infos[0];
 if (appInfo && APPLY) {
-  const r = await call('PATCH', `/appInfos/${appInfo.id}/relationships/primaryCategory`, { data: { type: 'appCategories', id: 'GAMES' } });
+  const r = await call('PATCH', `/appInfos/${appInfo.id}`, { data: { type: 'appInfos', id: appInfo.id, relationships: { primaryCategory: { data: { type: 'appCategories', id: 'GAMES' } } } } });
   log(`primary category GAMES: HTTP ${r.status} ${r.status >= 300 ? errs(r) : ''}`);
 }
 if (appInfo) {
@@ -95,7 +95,7 @@ if (appInfo && APPLY) {
   if (age.status === 200 && age.json.data) {
     const none = {};
     for (const k of ['alcoholTobaccoOrDrugUseOrReferences','contests','gamblingSimulated','gunsOrOtherWeapons','horrorOrFearThemes','matureOrSuggestiveThemes','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','violenceCartoonOrFantasy','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic']) none[k] = 'NONE';
-    none.gambling = false; none.unrestrictedWebAccess = false; none.lootBox = false; none.messagingAndChat = false; none.userGeneratedContent = false; none.advertising = true; none.healthOrWellnessTopics = false; none.parentalControls = false; none.ageAssurance = false;
+    none.socialMedia = false; none.gambling = false; none.unrestrictedWebAccess = false; none.lootBox = false; none.messagingAndChat = false; none.userGeneratedContent = false; none.advertising = true; none.healthOrWellnessTopics = false; none.parentalControls = false; none.ageAssurance = false;
     const r = await call('PATCH', `/ageRatingDeclarations/${age.json.data.id}`, { data: { type: 'ageRatingDeclarations', id: age.json.data.id, attributes: none } });
     log(`age rating: HTTP ${r.status} ${r.status >= 300 ? errs(r) : ''}`);
   } else log(`age rating declaration not readable: HTTP ${age.status}`);
@@ -158,7 +158,7 @@ if (APPLY) {
     const r = await call('POST', '/appPriceSchedules', body);
     log(`price schedule (free, JPN base): HTTP ${r.status} ${r.status >= 300 ? errs(r) : ''}`);
   } else log('free price point not found');
-  const av = await call('POST', '/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: { data: { type: 'apps', id: appId } }, availableTerritories: { data: [{ type: 'territories', id: 'JPN' }] } } } });
+  const av = await call('POST', '/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: { data: { type: 'apps', id: appId } }, availableTerritories: { data: [{ type: 'territories', id: 'JPN' }] } } } });
   log(`availability JPN only: HTTP ${av.status} ${av.status >= 300 ? errs(av) : ''}`);
 }
 log('done');
