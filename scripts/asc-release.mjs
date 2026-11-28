@@ -158,21 +158,31 @@ if (APPLY) {
     const r = await call('POST', '/appPriceSchedules', body);
     log(`price schedule (free, JPN base): HTTP ${r.status} ${r.status >= 300 ? errs(r) : ''}`);
   } else log('free price point not found');
+  const terr = [];
+  let next = '/territories?limit=200';
+  while (next) {
+    const page = await call('GET', next);
+    terr.push(...(page.json.data ?? []));
+    next = page.json.links?.next ? page.json.links.next : null;
+  }
+  const taIds = terr.map((t) => t.id);
+  log(`territories: ${taIds.length}`);
+  const tas = terr.map((t) => ({
+    type: 'territoryAvailabilities',
+    id: `\${ta_${t.id}}`,
+    attributes: { available: t.id === 'JPN' },
+    relationships: { territory: { data: { type: 'territories', id: t.id } } },
+  }));
   const av = await call('POST', 'https://api.appstoreconnect.apple.com/v2/appAvailabilities', {
     data: {
       type: 'appAvailabilities',
       attributes: { availableInNewTerritories: false },
       relationships: {
         app: { data: { type: 'apps', id: appId } },
-        territoryAvailabilities: { data: [{ type: 'territoryAvailabilities', id: '${ta1}' }] },
+        territoryAvailabilities: { data: tas.map((x) => ({ type: 'territoryAvailabilities', id: x.id })) },
       },
     },
-    included: [{
-      type: 'territoryAvailabilities',
-      id: '${ta1}',
-      attributes: { available: true },
-      relationships: { territory: { data: { type: 'territories', id: 'JPN' } } },
-    }],
+    included: tas,
   });
   log(`availability JPN only: HTTP ${av.status} ${av.status >= 300 ? errs(av) : ''}`);
 }
