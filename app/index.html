@@ -1352,14 +1352,21 @@
       // ===== 広告（AdMob 報酬型・全画面）=====
       // 本番IDは公開前にAdMobの広告ユニットIDへ差し替える。現在はGoogleのテスト用ID。
       const AD_CONFIG = { rewardInterstitialId: 'ca-app-pub-3940256099942544/6978759866' };
+      // バックグラウンド中は音を止め、戻ったら再開する
+      document.addEventListener('visibilitychange', () => {
+        const ctx = soundEngine.ctx;
+        if (!ctx) return;
+        if (document.hidden) ctx.suspend(); else ctx.resume();
+      });
       const Ads = {
         _pending: 0, _rewarded: false, _listening: false, _label: '',
         _plugin() { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) || null; },
         async _listen(AdMob) {
           if (this._listening) return;
           this._listening = true;
+          // 追跡の許可を先に確認してから、広告SDKを初期化する
+          try { await AdMob.requestTrackingAuthorization(); } catch (e) {}
           await AdMob.initialize();
-          await AdMob.requestTrackingAuthorization();
           await AdMob.addListener('onRewardedInterstitialAdReward', () => { this._rewarded = true; });
           await AdMob.addListener('onRewardedInterstitialAdDismissed', () => {
             const amount = this._pending, granted = this._rewarded, label = this._label;

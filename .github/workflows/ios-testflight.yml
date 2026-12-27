@@ -25,6 +25,10 @@ jobs:
         run: |
           npx cap add ios
           npx cap sync ios
+          # アイコンと起動画面をアプリの画像に差し替える（初期設定のCapacitorロゴを残さない）
+          A=ios/App/App/Assets.xcassets
+          cp resources/icon.png "$A/AppIcon.appiconset/AppIcon-512@2x.png"
+          for f in "$A"/Splash.imageset/*.png; do cp resources/splash.png "$f"; done
       - name: Configure Info.plist and deployment target
         run: |
           set -e

@@ -21,8 +21,9 @@ const DESCRIPTION = `焚き火日和は、実写の焚き火とキャンプ道�
 無料でプレイできます。寝る前や休憩のひとときに、焚き火の時間をお楽しみください。`;
 const PRIVACY_URL = 'https://teraitadashi.github.io/takibi/privacy/';
 const SUPPORT_URL = 'https://teraitadashi.github.io/takibi/support/';
-const REVIEW_NOTES = `This app is free. Players can watch a full-screen rewarded interstitial ad (Google AdMob, test ad unit during review) to earn in-game points. No in-app purchases. Ads are shown only after the player taps the "全画面広告を見て獲得" button; a "不適切な広告を報告する" link is provided next to it. ATT permission is requested on the first ad. The app works offline and requires no account.`;
-const SCREENSHOTS_DIR = 'app/store';
+const MARKETING_URL = 'https://teraitadashi.github.io/';
+const REVIEW_NOTES = fs.readFileSync('docs/review-notes.txt', 'utf8').trim();
+const SCREENSHOTS_DIR = 'store';
 const SCREENSHOT_SET = 'APP_IPHONE_67';
 
 const base = 'https://api.appstoreconnect.apple.com/v1';
@@ -95,7 +96,7 @@ if (appInfo && APPLY) {
   if (age.status === 200 && age.json.data) {
     const none = {};
     for (const k of ['alcoholTobaccoOrDrugUseOrReferences','contests','gamblingSimulated','gunsOrOtherWeapons','horrorOrFearThemes','matureOrSuggestiveThemes','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','violenceCartoonOrFantasy','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic']) none[k] = 'NONE';
-    none.socialMedia = false; none.gambling = false; none.unrestrictedWebAccess = false; none.lootBox = false; none.messagingAndChat = false; none.userGeneratedContent = false; none.advertising = true; none.healthOrWellnessTopics = false; none.parentalControls = false; none.ageAssurance = false;
+    none.socialMedia = false; none.sharedLocation = false; none.datingAndRelationships = false; none.gambling = false; none.unrestrictedWebAccess = false; none.lootBox = false; none.messagingAndChat = false; none.userGeneratedContent = false; none.advertising = true; none.healthOrWellnessTopics = false; none.parentalControls = false; none.ageAssurance = false;
     const r = await call('PATCH', `/ageRatingDeclarations/${age.json.data.id}`, { data: { type: 'ageRatingDeclarations', id: age.json.data.id, attributes: none } });
     log(`age rating: HTTP ${r.status} ${r.status >= 300 ? errs(r) : ''}`);
   } else log(`age rating declaration not readable: HTTP ${age.status}`);
@@ -105,7 +106,7 @@ if (appInfo && APPLY) {
 if (version) {
   const vlocs = (await call('GET', `/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).json.data ?? [];
   const vja = vlocs.find((l) => l.attributes.locale === 'ja');
-  const vattrs = { description: DESCRIPTION, keywords: KEYWORDS, supportUrl: SUPPORT_URL, promotionalText: '無料でプレイできる、実写の焚き火ゲームです。' };
+  const vattrs = { description: DESCRIPTION, keywords: KEYWORDS, supportUrl: SUPPORT_URL, marketingUrl: MARKETING_URL, promotionalText: '無料でプレイできる、実写の焚き火ゲームです。' };
   if (APPLY) {
     const r = vja
       ? await call('PATCH', `/appStoreVersionLocalizations/${vja.id}`, { data: { type: 'appStoreVersionLocalizations', id: vja.id, attributes: vattrs } })
