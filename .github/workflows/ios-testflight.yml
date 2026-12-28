@@ -35,8 +35,7 @@ jobs:
           PLIST=ios/App/App/Info.plist
           PB=/usr/libexec/PlistBuddy
           $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" $PLIST || true
-          $PB -c "Add :GADIsAdManagerApp bool true" $PLIST || true
-          $PB -c "Add :GADApplicationIdentifier string ca-app-pub-3940256099942544~1458002511" $PLIST || true
+          $PB -c "Add :GADApplicationIdentifier string ca-app-pub-5413494138817739~7526786439" $PLIST || true
           $PB -c "Add :NSUserTrackingUsageDescription string このアプリは、表示する広告をより適切にするために端末の広告識別子を使用します。" $PLIST || true
           $PB -c "Add :SKAdNetworkItems array" $PLIST || true
           $PB -c "Add :SKAdNetworkItems:0 dict" $PLIST || true

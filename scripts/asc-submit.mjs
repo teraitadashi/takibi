@@ -31,7 +31,7 @@ const ng = [];
 const check = (name, ok) => { console.log(`${ok ? 'OK' : 'NG'} ${name}`); if (!ok) ng.push(name); };
 const html = fs.readFileSync('app/index.html', 'utf8');
 const wf = fs.readFileSync('.github/workflows/ios-testflight.yml', 'utf8');
-const unitPub = html.match(/rewardInterstitialId: 'ca-app-(pub-\d+)\//)?.[1];
+const unitPub = html.match(/rewardedId: 'ca-app-(pub-\d+)\//)?.[1];
 const appPub = wf.match(/GADApplicationIdentifier string ca-app-(pub-\d+)~/)?.[1];
 check('本番の広告IDを使用', !!unitPub && unitPub === appPub && unitPub !== 'pub-3940256099942544');
 const ads = await fetch('https://teraitadashi.github.io/app-ads.txt').then((r) => (r.ok ? r.text() : ''));
@@ -45,7 +45,7 @@ const review = await data(`/appStoreVersions/${version.id}/appStoreReviewDetail`
 check('審査メモ', review?.attributes.notes?.includes('SCREEN RECORDING'));
 check('実機の画面収録を添付', review && (await data(`/appStoreReviewDetails/${review.id}/appStoreReviewAttachments`)).length > 0);
 const build = await data(`/appStoreVersions/${version.id}/build`);
-check('仮アイコンだったビルド5より新しい', Number(build?.attributes.version) > 5);
+check('本番広告のビルド（7以降）', Number(build?.attributes.version) > 6);
 if (ng.length) { console.error(`不合格 ${ng.length} 件のため提出しません`); process.exit(1); }
 if (process.env.CONFIRM !== 'SUBMIT') { console.log('CONFIRM is not SUBMIT: check only'); process.exit(0); }
 

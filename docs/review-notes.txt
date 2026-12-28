@@ -13,7 +13,7 @@ No login, credentials or sample files are required.
 - Items cost in-game points. To get more, tap "ポイント" at the top left, then "全画面広告を見て獲得". A full-screen ad is shown only after this tap, and 100 points are granted after it is watched. Points cannot be purchased and have no monetary value.
 
 4. EXTERNAL SERVICES
-Google AdMob (rewarded interstitial ads) is the only external service. The App Tracking Transparency prompt is shown before the first ad is requested, and the app works fully if tracking is denied. No authentication, payment, analytics, data provider or AI service is used while the app is running. Game progress is stored only on the device.
+Google AdMob (rewarded ads) is the only external service. The App Tracking Transparency prompt is shown before the first ad is requested, and the app works fully if tracking is denied. No authentication, payment, analytics, data provider or AI service is used while the app is running. Game progress is stored only on the device.
 
 5. REGIONAL DIFFERENCES
 The app is distributed only in Japan, in Japanese, and has no regional differences in features or content.
