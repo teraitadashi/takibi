@@ -1380,15 +1380,24 @@
         async showRewarded(amount, label) {
           const AdMob = this._plugin();
           if (!AdMob) { showToast('広告はアプリ版でのみ表示されます'); return; }
-          if (this._pending) return;
+          if (this._pending) { showToast('広告を準備しています。そのままお待ちください'); return; }
+          // 読み込みが終わるまで、準備中であることをボタンに表示する
+          const btn = document.getElementById('watchAdGainBtn');
+          const title = btn.querySelector('.font-bold');
+          const original = title.textContent;
+          this._pending = amount; this._label = label; this._rewarded = false;
+          title.textContent = '広告を準備中…';
+          btn.style.opacity = '0.6';
           try {
             await this._listen(AdMob);
-            this._pending = amount; this._label = label; this._rewarded = false;
             await AdMob.prepareRewardInterstitialAd({ adId: AD_CONFIG.rewardInterstitialId });
             await AdMob.showRewardInterstitialAd();
           } catch (e) {
             this._pending = 0;
             showToast('広告を表示できませんでした。時間をおいて再度お試しください');
+          } finally {
+            title.textContent = original;
+            btn.style.opacity = '';
           }
         }
       };

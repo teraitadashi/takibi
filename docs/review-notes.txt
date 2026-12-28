@@ -1,5 +1,5 @@
 1. SCREEN RECORDING
-A screen recording captured on a physical iPhone is attached in the App Review Information section. It starts with launching the app and shows the typical flow: choosing a campsite and fire pit, lighting the fire, adding firewood, and earning points by watching an ad. The app has no account registration, login, user-generated content or paid content, so there are no such flows to show.
+A screen recording captured on a physical iPhone is attached in the App Review Information section. It starts with launching the app and shows the typical flow: choosing a campsite and fire pit, lighting the fire, adding firewood, and earning points by watching an ad. The app has no account registration, login, user-generated content or paid content, so there are no such flows to show. The App Tracking Transparency prompt does not appear in the recording because it had already been answered on this device.
 
 2. PURPOSE AND TARGET AUDIENCE
 "焚き火日和 Campfire Calm" is a relaxing campfire simulation game for adults and general audiences in Japan who enjoy camping or want a quiet moment before sleep or during a break. It lets people who cannot easily go camping enjoy building and watching a campfire, with photorealistic scenery and synthesized fire sounds.
