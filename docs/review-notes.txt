@@ -1,5 +1,5 @@
 1. SCREEN RECORDING
-A screen recording captured on a physical iPhone is attached in the App Review Information section. It starts with launching the app and shows the typical flow: choosing a campsite and fire pit, lighting the fire, adding firewood, and earning points by watching an ad. The app has no account registration, login, user-generated content or paid content, so there are no such flows to show. The App Tracking Transparency prompt does not appear in the recording because it had already been answered on this device.
+A screen recording captured on a physical iPhone is attached in the App Review Information section. It starts with launching the app and shows the typical flow: choosing a campsite and fire pit, lighting the fire, adding firewood, earning points by watching an ad, and buying the one-time unlimited unlock. The app has no account registration, login or user-generated content, so there are no such flows to show. The App Tracking Transparency prompt does not appear in the recording because it had already been answered on this device.
 
 2. PURPOSE AND TARGET AUDIENCE
 "焚き火日和 Campfire Calm" is a relaxing campfire simulation game for adults and general audiences in Japan who enjoy camping or want a quiet moment before sleep or during a break. It lets people who cannot easily go camping enjoy building and watching a campfire, with photorealistic scenery and synthesized fire sounds.
@@ -10,13 +10,14 @@ No login, credentials or sample files are required.
 - Tab "1.火口着火": tap "ほぐし麻紐" to place tinder, then "メタルマッチ" to light it.
 - Tab "2.薪をくべる": tap a type of firewood to add it and grow the fire.
 - Tab "3.道具" and tab "4.癒やし" contain camping tools and relaxing items.
-- Items cost in-game points. To get more, tap "ポイント" at the top left, then "全画面広告を見て獲得". A full-screen ad is shown only after this tap, and 100 points are granted after it is watched. Points cannot be purchased and have no monetary value.
+- Items cost in-game points. To get more, tap "ポイント" at the top left, then "全画面広告を見て獲得". A full-screen ad is shown only after this tap, and 100 points are granted after it is watched. Points have no monetary value.
+- In-app purchase: the same screen offers one non-consumable purchase, "無制限プラン" (jp.teraitadashi.takibi.unlimited), which lets the player use every item without points. "以前の購入を復元する" restores it. The app can be played without buying it.
 
 4. EXTERNAL SERVICES
-Google AdMob (rewarded ads) is the only external service. The App Tracking Transparency prompt is shown before the first ad is requested, and the app works fully if tracking is denied. No authentication, payment, analytics, data provider or AI service is used while the app is running. Game progress is stored only on the device.
+Google AdMob (rewarded ads) and Apple's In-App Purchase (StoreKit) are the only external services. The App Tracking Transparency prompt is shown before the first ad is requested, and the app works fully if tracking is denied. No authentication, third-party payment, analytics, data provider or AI service is used while the app is running. Game progress is stored only on the device.
 
 5. REGIONAL DIFFERENCES
 The app is distributed only in Japan, in Japanese, and has no regional differences in features or content.
 
 6. REGULATED INDUSTRY / PROTECTED MATERIAL
-The app is not in a regulated industry and has no in-app purchases. The background and equipment images were created by the developer using AI image generation; no third-party stock photos, brands or characters are used.
+The app is not in a regulated industry. The background and equipment images were created by the developer using AI image generation; no third-party stock photos, brands or characters are used.

@@ -110,7 +110,7 @@
             </span>
           </div>
           <div class="flex items-center gap-2 text-[11px] text-slate-300 mt-0.5">
-            <span class="text-amber-200 font-bold text-xs"><span id="relaxPtText">200</span> pt</span>
+            <span class="text-amber-200 font-bold text-xs"><span id="relaxPtText">200</span><span id="relaxPtUnit"> pt</span></span>
             <span class="text-slate-600">|</span>
             <span class="text-orange-200/90">薪 <strong id="logCountText" class="text-amber-300">0</strong>本</span>
             <button id="historyOpenBtn" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-200 transition">履歴</button>
@@ -296,11 +296,27 @@
 
       <div id="lowPointAlertBanner" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200 flex items-center gap-2">
         <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
-        <span>ポイントが不足しています。下の「全画面広告を見て獲得」から補充できます！</span>
+        <span>ポイントが不足しています。広告を見て補充するか、無制限プランで遊べます。</span>
       </div>
 
-      <!-- セクションA：広告で無料チャージ（静止画・全画面インタースティシャル広告／動画ではありません） -->
-      <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 flex flex-col gap-2">
+      <!-- 買い切り：ポイントなしで無制限に遊ぶ -->
+      <div id="unlimitedSection" class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-amber-300">ポイントなしで無制限に遊ぶ</span>
+          <span class="text-[10px] text-amber-200/80">買い切り・1回だけ</span>
+        </div>
+        <button id="buyUnlimitedBtn" class="p-2.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-left transition flex items-center justify-between active:scale-98" style="min-height:48px">
+          <div>
+            <div id="unlimitedTitle" class="text-xs font-bold text-amber-100">無制限プランを購入</div>
+            <div id="unlimitedNote" class="text-[10px] text-slate-300 mt-0.5">薪も道具もすべて、ポイントを使わずに遊べます</div>
+          </div>
+          <span id="unlimitedPrice" class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs shrink-0">確認中</span>
+        </button>
+        <button id="restorePurchaseBtn" class="text-xs text-amber-200 underline text-center" style="min-height:44px">以前の購入を復元する</button>
+      </div>
+
+      <!-- 広告で無料チャージ（見るかどうかは利用者が選ぶ） -->
+      <div id="adSection" class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 flex flex-col gap-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
             <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[9px]">無料</span>
@@ -682,6 +698,7 @@
         windTarget: 0.08,
 
         relaxPoints: 200,
+        unlimited: false,
         relaxLevel: 1,
         burnDurationSec: 0,
         powerSampleSum: 0,
@@ -1402,6 +1419,103 @@
         }
       };
 
+      // ===== 買い切り（App Store・非消耗型）=====
+      const UNLIMITED_ID = 'jp.teraitadashi.takibi.unlimited';
+      const UNLIMITED_KEY = 'takibi_unlimited_v1';
+      const Store = {
+        _busy: false, _price: '',
+        _plugin() { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases) || null; },
+        // 起動時：保存済みの状態を先に反映し、続けてApp Storeの購入記録と照合する
+        async init() {
+          try { state.unlimited = localStorage.getItem(UNLIMITED_KEY) === '1'; } catch (e) {}
+          this.render();
+          const NP = this._plugin();
+          if (!NP) return;
+          try {
+            // 保護者の承認待ちなど、あとから成立・取り消しになった購入も反映する
+            await NP.addListener('transactionUpdated', (t) => {
+              if (t && t.productIdentifier === UNLIMITED_ID) this._set(!t.revocationDate);
+            });
+            await this._sync(NP);
+          } catch (e) {}
+          this.refresh();
+        },
+        _set(on) {
+          state.unlimited = on;
+          try { localStorage.setItem(UNLIMITED_KEY, on ? '1' : '0'); } catch (e) {}
+          this.render();
+          updateHudReadouts();
+          renderItemDeck();
+          renderPointHistory();
+        },
+        // 購入記録を確認する。返金済みのときだけ無制限を外し、記録を読めないときは今の状態を保つ
+        async _sync(NP) {
+          const { purchases } = await NP.getPurchases();
+          const mine = (purchases || []).filter((p) => p.productIdentifier === UNLIMITED_ID);
+          if (mine.some((p) => !p.revocationDate)) { if (!state.unlimited) this._set(true); return true; }
+          if (mine.length && state.unlimited) this._set(false);
+          return false;
+        },
+        // 価格はApp Storeから取得したものだけを表示する
+        async refresh() {
+          const NP = this._plugin();
+          if (!NP || this._price || state.unlimited) { this.render(); return; }
+          try {
+            const { product } = await NP.getProduct({ productIdentifier: UNLIMITED_ID, productType: 'inapp' });
+            this._price = product.priceString || '';
+          } catch (e) {}
+          this.render();
+        },
+        render() {
+          const on = state.unlimited;
+          document.getElementById('adSection').classList.toggle('hidden', on);
+          document.getElementById('restorePurchaseBtn').classList.toggle('hidden', on);
+          document.getElementById('unlimitedTitle').textContent = on ? '無制限プランを利用中です' : (this._busy ? '処理しています…' : '無制限プランを購入');
+          document.getElementById('unlimitedPrice').textContent = on ? '購入済み' : (this._price || '価格を確認');
+          const btn = document.getElementById('buyUnlimitedBtn');
+          btn.disabled = on || this._busy;
+          btn.style.opacity = this._busy ? '0.6' : '';
+          document.getElementById('restorePurchaseBtn').disabled = this._busy;
+        },
+        async _run(work) {
+          const NP = this._plugin();
+          if (!NP) { showToast('購入はアプリ版でのみ利用できます'); return; }
+          if (this._busy) return;
+          this._busy = true; this.render();
+          try { await work(NP); } finally { this._busy = false; this.render(); }
+        },
+        buy() {
+          return this._run(async (NP) => {
+            if (!this._price) {
+              await this.refresh();
+              showToast(this._price ? '価格を確認しました。もう一度タップすると購入に進みます' : 'App Storeに接続できません。通信状況を確認してください');
+              return;
+            }
+            try {
+              const t = await NP.purchaseProduct({ productIdentifier: UNLIMITED_ID, productType: 'inapp', quantity: 1 });
+              if (t.productIdentifier !== UNLIMITED_ID) throw new Error('unexpected product');
+              this._set(true);
+              showToast('ありがとうございます！無制限で遊べます');
+            } catch (e) {
+              const msg = String((e && e.message) || e);
+              if (/cancel/i.test(msg)) return;
+              if (/pending/i.test(msg)) { showToast('承認待ちです。承認されると自動で使えるようになります'); return; }
+              showToast('購入できませんでした。時間をおいて再度お試しください');
+            }
+          });
+        },
+        restore() {
+          return this._run(async (NP) => {
+            try {
+              await NP.restorePurchases();
+              showToast(await this._sync(NP) ? '購入を復元しました。無制限で遊べます' : '復元できる購入が見つかりませんでした');
+            } catch (e) {
+              showToast('復元できませんでした。時間をおいて再度お試しください');
+            }
+          });
+        }
+      };
+
       function showToast(msg) {
         const box = document.getElementById('toastBox');
         const text = document.getElementById('toastText');
@@ -1439,7 +1553,7 @@
       function renderPointHistory() {
         const listEl = document.getElementById('pointHistoryList');
         const ptsEl = document.getElementById('shopCurrentPts');
-        if (ptsEl) ptsEl.textContent = `${Math.floor(state.relaxPoints)} pt`;
+        if (ptsEl) ptsEl.textContent = state.unlimited ? '無制限' : `${Math.floor(state.relaxPoints)} pt`;
         if (!listEl) return;
 
         if (state.pointHistory.length === 0) {
@@ -1473,6 +1587,7 @@
           else banner.classList.add('hidden');
         }
         renderPointHistory();
+        Store.refresh();
         document.getElementById('pointShopModal').classList.remove('hidden');
       }
 
@@ -1488,7 +1603,7 @@
       }
 
       function spendPoints(cost, label) {
-        if (cost <= 0) return true;
+        if (cost <= 0 || state.unlimited) return true;
         if (state.relaxPoints < cost) {
           openPointShopModal(true);
           return false;
@@ -2544,7 +2659,7 @@
           const btn = document.createElement('button');
           btn.className = 'group relative px-2 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 hover:border-amber-400/40 transition text-left flex flex-col justify-between h-full overflow-hidden';
 
-          const canAfford = state.relaxPoints >= (item.cost || 0);
+          const canAfford = state.unlimited || state.relaxPoints >= (item.cost || 0);
           let badgeHtml = '';
           if (state.activeTab === 'relax' && state.campGear[item.action]?.active) {
             badgeHtml = `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/30 text-amber-200 font-bold shrink-0">稼働中</span>`;
@@ -2552,7 +2667,7 @@
             const ptColor = canAfford
               ? 'bg-amber-500/20 text-amber-200 border-amber-400/35'
               : 'bg-red-500/20 text-red-300 border-red-400/35';
-            badgeHtml = `<span data-cost="${item.cost || 0}" class="item-cost-badge text-[10px] px-1.5 py-0.5 rounded-md border ${ptColor} font-mono shrink-0">-${item.cost}pt</span>`;
+            badgeHtml = `<span data-cost="${item.cost || 0}" class="item-cost-badge text-[10px] px-1.5 py-0.5 rounded-md border ${ptColor} font-mono shrink-0">${state.unlimited ? '∞' : `-${item.cost}pt`}</span>`;
           }
 
           btn.innerHTML = `
@@ -2582,7 +2697,7 @@
         const badges = document.querySelectorAll('#itemDeck .item-cost-badge');
         badges.forEach(badge => {
           const cost = Number(badge.getAttribute('data-cost') || 0);
-          const canAfford = state.relaxPoints >= cost;
+          const canAfford = state.unlimited || state.relaxPoints >= cost;
           badge.className = canAfford
             ? 'item-cost-badge text-[10px] px-1.5 py-0.5 rounded-md border bg-amber-500/20 text-amber-200 border-amber-400/35 font-mono shrink-0'
             : 'item-cost-badge text-[10px] px-1.5 py-0.5 rounded-md border bg-red-500/20 text-red-300 border-red-400/35 font-mono shrink-0';
@@ -2668,7 +2783,8 @@
         document.getElementById('flameBarMobile').style.width = `${tempRatio}%`;
         document.getElementById('emberBarMobile').style.width = `${emberInt}%`;
 
-        document.getElementById('relaxPtText').textContent = Math.floor(state.relaxPoints);
+        document.getElementById('relaxPtText').textContent = state.unlimited ? '無制限' : Math.floor(state.relaxPoints);
+        document.getElementById('relaxPtUnit').textContent = state.unlimited ? '' : ' pt';
         const timerEl = document.getElementById('burnTimerText');
         if (timerEl) timerEl.textContent = formatTimeMMSS(state.burnDurationSec);
         const logCountEl = document.getElementById('logCountText');
@@ -2847,11 +2963,13 @@
           document.getElementById('setupOverlay').classList.remove('hidden');
         });
 
-        document.getElementById('buyPointsBtn').addEventListener('click', () => openPointShopModal(state.relaxPoints < 20));
+        document.getElementById('buyPointsBtn').addEventListener('click', () => openPointShopModal(!state.unlimited && state.relaxPoints < 20));
         document.getElementById('historyOpenBtn').addEventListener('click', () => openPointShopModal(false));
         document.getElementById('closeShopModalBtn').addEventListener('click', () => {
           document.getElementById('pointShopModal').classList.add('hidden');
         });
+        document.getElementById('buyUnlimitedBtn').addEventListener('click', () => Store.buy());
+        document.getElementById('restorePurchaseBtn').addEventListener('click', () => Store.restore());
         document.getElementById('watchAdGainBtn').addEventListener('click', () => Ads.showRewarded(100, '広告視聴チャージ'));
 
         document.getElementById('closeResultModalBtn').addEventListener('click', () => {
@@ -2926,6 +3044,7 @@
         renderItemDeck();
         updateGuideBanner();
         updateHudReadouts();
+        Store.init();
         if (window.lucide) {
           window.lucide.createIcons();
         }

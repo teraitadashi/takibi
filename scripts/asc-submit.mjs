@@ -43,9 +43,15 @@ const age = info ? (await data(`/appInfos/${info.id}/ageRatingDeclaration`)).att
 check('年齢制限の未回答なし', age.sharedLocation === false && age.datingAndRelationships === false);
 const review = await data(`/appStoreVersions/${version.id}/appStoreReviewDetail`);
 check('審査メモ', review?.attributes.notes?.includes('SCREEN RECORDING'));
-check('実機の画面収録を添付', review && (await data(`/appStoreReviewDetails/${review.id}/appStoreReviewAttachments`)).length > 0);
+const files = review ? (await data(`/appStoreReviewDetails/${review.id}/appStoreReviewAttachments`)) : [];
+check('購入の流れを含む画面収録を添付', files.length > 0 && files.every((f) => f.attributes.fileName === 'screen-recording-purchase.mp4'));
 const build = await data(`/appStoreVersions/${version.id}/build`);
-check('本番広告のビルド（7以降）', Number(build?.attributes.version) > 6);
+check('課金を含むビルド（9以降）', Number(build?.attributes.version) > 8);
+const iap = (await data(`/apps/${appId}/inAppPurchasesV2?filter[productId]=${BUNDLE_ID}.unlimited`))[0];
+check('買い切り商品が提出できる状態', iap?.attributes.state === 'READY_TO_SUBMIT');
+const iapVersion = iap ? (await call('GET', `https://api.appstoreconnect.apple.com/v2/inAppPurchases/${iap.id}/versions`)).json.data?.[0] : null;
+check('買い切り商品の審査用バージョン', !!iapVersion);
+check('アプリ内の商品IDと一致', !!iap && html.includes(`UNLIMITED_ID = '${iap.attributes.productId}'`));
 if (ng.length) { console.error(`不合格 ${ng.length} 件のため提出しません`); process.exit(1); }
 if (process.env.CONFIRM !== 'SUBMIT') { console.log('CONFIRM is not SUBMIT: check only'); process.exit(0); }
 
@@ -61,5 +67,10 @@ if (sub) {
   sub = subs[0] ?? must(await call('POST', '/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: appId } } } } }), 'create submission').json.data;
   if (!(await data(`/reviewSubmissions/${sub.id}/items`)).length) must(await call('POST', '/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } } }), 'add item');
 }
+// 買い切り商品も同じ提出に入れる。アプリと商品の両方が入ったことを確かめてから提出する
+const addIap = await call('POST', '/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, inAppPurchaseVersion: { data: { type: 'inAppPurchaseVersions', id: iapVersion.id } } } } });
+const items = await data(`/reviewSubmissions/${sub.id}/items`);
+if (addIap.status >= 300) console.error(`add purchase: HTTP ${addIap.status} ${errs(addIap)}`);
+if (items.length !== 2) { console.error(`項目が ${items.length} 件（必要：2件）のため提出しません`); process.exit(1); }
 const fin = must(await call('PATCH', `/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } }), 'submit');
 console.log(`submitted: state=${fin.json.data?.attributes?.state}`);
