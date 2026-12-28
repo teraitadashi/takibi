@@ -38,8 +38,15 @@ jobs:
           $PB -c "Add :GADApplicationIdentifier string ca-app-pub-5413494138817739~7526786439" $PLIST || true
           $PB -c "Add :NSUserTrackingUsageDescription string このアプリは、表示する広告をより適切にするために端末の広告識別子を使用します。" $PLIST || true
           $PB -c "Add :SKAdNetworkItems array" $PLIST || true
-          $PB -c "Add :SKAdNetworkItems:0 dict" $PLIST || true
-          $PB -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" $PLIST || true
+          i=0
+          while read -r id; do
+            $PB -c "Add :SKAdNetworkItems:$i dict" $PLIST
+            $PB -c "Add :SKAdNetworkItems:$i:SKAdNetworkIdentifier string $id.skadnetwork" $PLIST
+            i=$((i + 1))
+          done < resources/skadnetwork.txt
+          # 広告IDと件数が正しく入ったことを確かめる（不一致ならビルドを止める）
+          [ "$($PB -c 'Print :GADApplicationIdentifier' $PLIST)" = "ca-app-pub-5413494138817739~7526786439" ]
+          [ "$(grep -c skadnetwork $PLIST)" = "$i" ]
           sed -i '' "s/platform :ios, .*/platform :ios, '15.0'/" ios/App/Podfile
           cd ios/App && pod install --repo-update
       - name: Write App Store Connect key
