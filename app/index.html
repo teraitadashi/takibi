@@ -188,7 +188,7 @@
 
       <div id="guideBanner" class="glass-pill px-3 py-1 rounded-xl text-[11px] text-amber-200/95 flex items-center gap-1.5 shadow flex-1 min-w-0">
         <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-        <span id="guideText" class="truncate">「2.薪をくべる」で実写の薪を追加して炎を大きく育てよう</span>
+        <span id="guideText" class="truncate">「2.薪をくべる」で薪を追加して炎を大きく育てよう</span>
       </div>
       <button id="quickBlowBtn"
         class="glass-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-gradient-to-r from-orange-500/35 to-amber-500/35 hover:from-orange-500/55 hover:to-amber-500/55 text-amber-200 border border-amber-400/45 active:scale-95 transition flex items-center gap-1 shrink-0 shadow whitespace-nowrap">
@@ -2649,7 +2649,7 @@
         } else if (state.isLit && state.logs.length === 0) {
           guideText.textContent = '着火成功！「2. 薪をくべる」からスギ細枝やアカマツ中割を順番にくべよう';
         } else {
-          guideText.textContent = `現在 薪${state.logs.length}/${pit.maxLogs}本。「2. 薪をくべる」をタップするたびに実写の薪が積み上がります`;
+          guideText.textContent = `現在 薪${state.logs.length}/${pit.maxLogs}本。「2. 薪をくべる」をタップするたびに薪が積み上がります`;
         }
       }
 

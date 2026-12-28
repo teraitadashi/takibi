@@ -7,13 +7,13 @@ import { makeToken } from './asc-jwt.mjs';
 const APPLY = process.env.APPLY === 'true';
 const BUNDLE_ID = 'jp.teraitadashi.takibi';
 const APP_NAME = '焚き火日和 Campfire Calm';
-const SUBTITLE = 'リアルの焚き火で心を休める';
+const SUBTITLE = 'リアルな焚き火で心を休める';
 const KEYWORDS = '焚き火,キャンプ,癒し,リラックス,たき火,焚き火台,ソロキャンプ,放置,ゲーム,ヒーリング';
-const DESCRIPTION = `焚き火日和は、リアルの焚き火とキャンプ道具で、ゆっくり火を育てる癒やしのゲームです。
+const DESCRIPTION = `焚き火日和は、リアルな焚き火とキャンプ道具で、ゆっくり火を育てる癒やしのゲームです。
 
 夜のキャンプサイトを選び、焚き火台を置いて、火口から薪へと火を移していきます。炎の揺らぎや薪のはぜる音を楽しみながら、好きなペースで過ごせます。
 
-・リアルの星空、紅葉、雪景色のキャンプサイト
+・リアルな星空、紅葉、雪景色のキャンプサイト
 ・ステンレスのコンパクト台、メッシュスタンド、石組みサークルなど、焚き火台を選べます
 ・火口、薪、道具を組み合わせて、炎の勢いを調整します
 ・遊び終わると、炎の勢いと点火時間に応じた結果が表示されます
@@ -106,7 +106,7 @@ if (appInfo && APPLY) {
 if (version) {
   const vlocs = (await call('GET', `/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).json.data ?? [];
   const vja = vlocs.find((l) => l.attributes.locale === 'ja');
-  const vattrs = { description: DESCRIPTION, keywords: KEYWORDS, supportUrl: SUPPORT_URL, marketingUrl: MARKETING_URL, promotionalText: '無料でプレイできる、リアルの焚き火ゲームです。' };
+  const vattrs = { description: DESCRIPTION, keywords: KEYWORDS, supportUrl: SUPPORT_URL, marketingUrl: MARKETING_URL, promotionalText: '無料でプレイできる、リアルな焚き火ゲームです。' };
   if (APPLY) {
     const r = vja
       ? await call('PATCH', `/appStoreVersionLocalizations/${vja.id}`, { data: { type: 'appStoreVersionLocalizations', id: vja.id, attributes: vattrs } })
