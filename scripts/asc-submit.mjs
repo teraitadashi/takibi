@@ -44,9 +44,9 @@ check('年齢制限の未回答なし', age.sharedLocation === false && age.dati
 const review = await data(`/appStoreVersions/${version.id}/appStoreReviewDetail`);
 check('審査メモ', review?.attributes.notes?.includes('SCREEN RECORDING'));
 const files = review ? (await data(`/appStoreReviewDetails/${review.id}/appStoreReviewAttachments`)) : [];
-check('購入の流れを含む画面収録を添付', files.length > 0 && files.every((f) => f.attributes.fileName === 'screen-recording-purchase.mp4'));
+check('購入の流れを含む画面収録を添付', files.some((f) => f.attributes.fileName === 'screen-recording-purchase.mp4'));
 const build = await data(`/appStoreVersions/${version.id}/build`);
-check('課金を含むビルド（9以降）', Number(build?.attributes.version) > 8);
+check('広告の表示を直したビルド（11以降）', Number(build?.attributes.version) > 10);
 const iap = (await data(`/apps/${appId}/inAppPurchasesV2?filter[productId]=${BUNDLE_ID}.unlimited`))[0];
 check('買い切り商品が提出できる状態', iap?.attributes.state === 'READY_TO_SUBMIT');
 const iapVersion = iap ? (await call('GET', `https://api.appstoreconnect.apple.com/v2/inAppPurchases/${iap.id}/versions`)).json.data?.[0] : null;
