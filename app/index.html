@@ -86,7 +86,7 @@
 
   <!-- トースト通知 -->
   <div id="toastBox"
-    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2" style="z-index:70">
     <div id="toastText" class="glass-panel px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-100 shadow-2xl border border-amber-400/30 flex items-center gap-2">
     </div>
   </div>
@@ -327,7 +327,7 @@
         <button id="watchAdGainBtn" class="p-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-left transition flex items-center justify-between active:scale-98">
           <div>
             <div class="text-xs font-bold text-emerald-100">全画面広告を見て獲得</div>
-            <div class="text-[10px] text-slate-300 mt-0.5">※広告を最後まで見て閉じると付与されます</div>
+            <div id="adNote" class="text-[10px] text-slate-300 mt-0.5">※広告を最後まで見て閉じると付与されます</div>
           </div>
           <span class="px-2.5 py-1 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs shrink-0">+100 pt</span>
         </button>
@@ -1391,8 +1391,22 @@
             if (granted && amount > 0) grantPoints(amount, label);
             else showToast('広告を最後まで見ると付与されます');
           });
-          await AdMob.addListener('onRewardedVideoAdFailedToShow', () => { this._pending = 0; showToast('広告を表示できませんでした'); });
-          await AdMob.addListener('onRewardedVideoAdFailedToLoad', () => { this._pending = 0; showToast('広告の準備ができませんでした。時間をおいて再度お試しください'); });
+          await AdMob.addListener('onRewardedVideoAdFailedToShow', (e) => { this._fail((e && e.message) || 'show'); });
+          await AdMob.addListener('onRewardedVideoAdFailedToLoad', (e) => { this._error = (e && e.message) || 'load'; });
+        },
+        // 失敗の理由を、ボタンの下にも消えない形で表示する
+        _reason(raw) {
+          if (/no ad|no fill/i.test(raw)) return '今は表示できる広告がありません。時間をおいてお試しください（A1）';
+          if (/format|publisher|ad unit|account|not approved/i.test(raw)) return '広告の準備中です。時間をおいてお試しください（A2）';
+          if (/network|internet|offline|connection/i.test(raw)) return '通信できませんでした。電波の良い場所でお試しください（A3）';
+          if (/timeout/i.test(raw)) return '広告の読み込みに時間がかかっています。もう一度お試しください（A4）';
+          return '広告を表示できませんでした。時間をおいてお試しください（A5）';
+        },
+        _fail(raw) {
+          this._pending = 0;
+          const msg = this._reason(raw);
+          document.getElementById('adNote').textContent = msg;
+          showToast(msg);
         },
         async showRewarded(amount, label) {
           const AdMob = this._plugin();
@@ -1402,19 +1416,25 @@
           const btn = document.getElementById('watchAdGainBtn');
           const title = btn.querySelector('.font-bold');
           const original = title.textContent;
-          this._pending = amount; this._label = label; this._rewarded = false;
+          const note = document.getElementById('adNote');
+          this._pending = amount; this._label = label; this._rewarded = false; this._error = '';
+          note.textContent = '※広告を最後まで見て閉じると付与されます';
+          const restore = () => { title.textContent = original; btn.style.opacity = ''; };
           title.textContent = '広告を準備中…';
           btn.style.opacity = '0.6';
           try {
             await this._listen(AdMob);
-            await AdMob.prepareRewardVideoAd({ adId: AD_CONFIG.rewardedId });
-            await AdMob.showRewardVideoAd();
+            // 30秒たっても読み込めなければ中止し、ボタンを押せる状態に戻す
+            await Promise.race([
+              AdMob.prepareRewardVideoAd({ adId: AD_CONFIG.rewardedId }),
+              new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 30000))
+            ]);
+            // 途中で閉じた場合は表示処理が完了を返さないため、表示の前にボタンを元へ戻す
+            restore();
+            AdMob.showRewardVideoAd().catch((e) => this._fail(String((e && e.message) || e)));
           } catch (e) {
-            this._pending = 0;
-            showToast('広告を表示できませんでした。時間をおいて再度お試しください');
-          } finally {
-            title.textContent = original;
-            btn.style.opacity = '';
+            this._fail(this._error || String((e && e.message) || e));
+            restore();
           }
         }
       };
